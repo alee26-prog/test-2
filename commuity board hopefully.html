@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Community Board</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col items-center py-10">
+
+  <h1 class="text-3xl font-bold mb-8">Community Board 💬</h1>
+
+  <!-- Post Input Form -->
+  <div class="bg-white shadow-lg rounded-xl p-6 w-full max-w-xl">
+    <h2 class="text-lg font-semibold mb-3">Create a Post</h2>
+    <textarea id="postText" placeholder="What's on your mind?" 
+      class="w-full p-3 border rounded-lg focus:outline-none focus:ring focus:ring-blue-300" rows="3"></textarea>
+    <button id="postButton" 
+      class="mt-3 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg font-medium transition">
+      Post
+    </button>
+  </div>
+
+  <!-- Posts Container -->
+  <div id="postsContainer" class="mt-8 w-full max-w-xl space-y-4">
+    <!-- posts will appear here -->
+  </div>
+
+  <script>
+    const postButton = document.getElementById("postButton");
+    const postText = document.getElementById("postText");
+    const postsContainer = document.getElementById("postsContainer");
+
+    // Load from localStorage
+    let posts = JSON.parse(localStorage.getItem("communityPosts")) || [];
+    renderPosts();
+
+    postButton.addEventListener("click", () => {
+      const text = postText.value.trim();
+      if (text === "") return alert("Write something first!");
+      const newPost = { text, time: new Date().toLocaleString() };
+      posts.unshift(newPost); // newest on top
+      postText.value = "";
+      savePosts();
+      renderPosts();
+    });
+
+    function renderPosts() {
+      postsContainer.innerHTML = "";
+      posts.forEach((post, index) => {
+        const div = document.createElement("div");
+        div.className = "bg-white shadow rounded-lg p-4";
+        div.innerHTML = `
+          <p class="text-gray-800 mb-2">${post.text}</p>
+          <div class="flex justify-between text-sm text-gray-500">
+            <span>${post.time}</span>
+            <button onclick="deletePost(${index})" class="text-red-500 hover:underline">Delete</button>
+          </div>
+        `;
+        postsContainer.appendChild(div);
+      });
+    }
+
+    function deletePost(index) {
+      if (confirm("Delete this post?")) {
+        posts.splice(index, 1);
+        savePosts();
+        renderPosts();
+      }
+    }
+
+    function savePosts() {
+      localStorage.setItem("communityPosts", JSON.stringify(posts));
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Self-Advocacy Adventure Game</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f8ff;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .game-container {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+      padding: 32px;
+      margin-top: 40px;
+      width: 90%;
+      max-width: 500px;
+    }
+    .illustration {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+    .question {
+      font-size: 1.3em;
+      margin-bottom: 20px;
+    }
+    .answers button {
+      display: block;
+      width: 100%;
+      margin: 8px 0;
+      padding: 12px;
+      font-size: 1em;
+      border-radius: 8px;
+      border: 1px solid #b0c4de;
+      background: #e6f7ff;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .answers button:hover {
+      background: #b0e0e6;
+    }
+    .result {
+      font-size: 1.2em;
+      margin-top: 24px;
+      color: #228B22;
+    }
+    .result.wrong {
+      color: #d32f2f;
+    }
+    #nextBtn {
+      display: none;
+      margin: 32px auto 0 auto;
+      padding: 12px 32px;
+      font-size: 1.1em;
+      border-radius: 8px;
+      border: none;
+      background: #4fc3f7;
+      color: #fff;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    #nextBtn:hover {
+      background: #0288d1;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <div class="illustration" id="illustration">🦻</div>
+    <div class="question" id="question"></div>
+    <div class="answers" id="answers"></div>
+    <div class="result" id="result"></div>
+    <button id="nextBtn">Next ➡️</button>
+  </div>
+  <script>
+    const questions = [
+      {
+        illustration: "🪑",
+        question: "You walk into your classroom and the teacher is talking at the front. Where should you sit so you can hear best with your left ear?",
+        answers: [
+          "On the right side of the room",
+          "On the left side of the room",
+          "Under your desk"
+        ],
+        correct: 0
+      },
+      {
+        illustration: "🗣️",
+        question: "If you can’t hear what your friend said, what can you do?",
+        answers: [
+          "Nod and pretend you heard",
+          "Ask them to say it again",
+          "Start singing loudly"
+        ],
+        correct: 1
+      },
+      {
+        illustration: "👩‍🏫",
+        question: "Your teacher is talking with her back to you. What can you do to understand better?",
+        answers: [
+          "Ask her to face you",
+          "Ignore her",
+          "Draw a picture"
+        ],
+        correct: 0
+      },
+      {
+        illustration: "📚",
+        question: "If you want to hear better during story time, what should you do?",
+        answers: [
+          "Sit with your left ear facing the teacher",
+          "Sit with your right ear facing the teacher",
+          "Sit in the hallway"
+        ],
+        correct: 0
+      },
+      {
+        illustration: "🙊",
+        question: "If someone covers their mouth while talking, what can you say?",
+        answers: [
+          "Can you please move your hand so I can see your mouth?",
+          "Never mind!",
+          "Let’s play tag!"
+        ],
+        correct: 0
+      },
+      {
+        illustration: "🙋",
+        question: "If you don’t understand what the teacher said, what can you do?",
+        answers: [
+          "Ask, “Can you say that again, please?”",
+          "Guess what she said",
+          "Take a nap"
+        ],
+        correct: 0
+      },
+      {
+        illustration: "🦖",
+        question: "who is alonas favorite katseye member",
+        answers: [
+          "megan",
+          "lara",
+          "sophia"
+        ],
+        correct: 0
+      }
+    ];
+
+    let current = 0;
+    let score = 0;
+    let answered = false;
+
+    function showQuestion() {
+      answered = false;
+      const q = questions[current];
+      document.getElementById('illustration').textContent = q.illustration;
+      document.getElementById('question').textContent = q.question;
+      const answersDiv = document.getElementById('answers');
+      answersDiv.innerHTML = '';
+      q.answers.forEach((ans, idx) => {
+        const btn = document.createElement('button');
+        btn.textContent = ans;
+        btn.onclick = () => checkAnswer(idx);
+        answersDiv.appendChild(btn);
+      });
+      document.getElementById('result').textContent = '';
+      document.getElementById('result').className = 'result';
+      document.getElementById('nextBtn').style.display = 'none';
+    }
+
+    function checkAnswer(idx) {
+      if (answered) return;
+      answered = true;
+      const q = questions[current];
+      let result = '';
+      let resultClass = 'result';
+      if (q.correct === -1) {
+        result = "Yum! Great choice!";
+        score++;
+      } else if (idx === q.correct) {
+        result = "Great job! That's right!";
+        score++;
+      } else {
+        result = `Good Try! The correct answer is: ${q.answers[q.correct]}`;
+        resultClass = 'result wrong';
+      }
+      document.getElementById('result').textContent = result;
+      document.getElementById('result').className = resultClass;
+      // Disable answer buttons
+      Array.from(document.querySelectorAll('.answers button')).forEach(btn => btn.disabled = true);
+      document.getElementById('nextBtn').style.display = 'block';
+    }
+
+    function nextQuestion() {
+      current++;
+      if (current < questions.length) {
+        showQuestion();
+      } else {
+        showEnd();
+      }
+    }
+
+    function showEnd() {
+      document.getElementById('illustration').textContent = "🎉";
+      document.getElementById('question').textContent = "You finished the game!";
+      document.getElementById('answers').innerHTML = '';
+      document.getElementById('result').className = 'result';
+      document.getElementById('result').textContent = `You answered ${score} out of ${questions.length} questions!`;
+      document.getElementById('nextBtn').style.display = 'none';
+    }
+
+    document.getElementById('nextBtn').onclick = nextQuestion;
+
+    showQuestion();
+  </script>
+</body>
+</html>
